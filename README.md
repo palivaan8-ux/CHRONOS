@@ -229,7 +229,7 @@ Get-AuthenticodeSignature .\release\CHRONOS-Setup-1.0.0.exe   # NotSigned
 
 ## Version control
 
-CHRONOS is tracked in a local Git repository on branch `main`. The source, tests, scripts, assets, screenshots, documentation and release artifacts are all committed. Python caches and the reproducible PyInstaller work folders (`packaging/build/` and `packaging/dist/`) are excluded through `.gitignore`. No remote is configured and nothing has been pushed or published.
+CHRONOS is tracked in Git on branch `main` and published as a separate public repository at [github.com/palivaan8-ux/CHRONOS](https://github.com/palivaan8-ux/CHRONOS). The source, tests, scripts, assets, screenshots, documentation and release artifacts are all committed and pushed. Python caches and the reproducible PyInstaller work folders (`packaging/build/` and `packaging/dist/`) are excluded through `.gitignore`. The separate WindowsClock repository remains untouched.
 
 ---
 

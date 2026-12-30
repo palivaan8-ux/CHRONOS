@@ -8,8 +8,9 @@ Release     : v1.0.0
 Tagline     : Temporal Observatory
 Status      : COMPLETE - source, 12 modules, 24 screenshots, Windows packages,
               installer, checksums and documentation delivered and verified.
-Tracked in a local Git repository (branch main); no remote, pushes or external
-publication were configured or made.
+Tracked in Git on branch main and published as a separate public repository:
+https://github.com/palivaan8-ux/CHRONOS
+WindowsClock remains separate and untouched.
 
 
 ================================================================================
@@ -56,8 +57,8 @@ tzdata         : 2026.6
 Inno Setup     : 6.7 (ISCC.exe; per-user installer, no admin required)
 Test runner    : Python built-in unittest
 Packaging      : x64 only (windowed GUI subsystem)
-Source control : local Git repository on branch main; initial release commit;
-                 no remote configured, nothing pushed or published
+Source control : Git repository on branch main; public GitHub remote
+                 https://github.com/palivaan8-ux/CHRONOS
 
 The project commands were run from C:\Users\ivaan\Downloads\CHRONOS using the
 pre-existing toolchain interpreter:
@@ -66,12 +67,15 @@ No file under C:\Users\ivaan\Downloads\WindowsClock was edited. A read-only
 check at release time reported HEAD 316863faa165fd8a7a94ae6351c3d8da1f89fa67
 and zero git status entries; WindowsClock v1.0.1 remains untouched/published.
 
-After release verification, the CHRONOS folder was initialized as its own local
-Git repository (branch main) with local-only author configuration. All source,
-tests, scripts, assets, screenshots, documentation and release artifacts are
-tracked. Runtime caches plus the reproducible packaging/build and packaging/dist
-work folders are excluded by .gitignore. Text normalization and binary handling
-are declared in .gitattributes. No remote was added and no push was performed.
+CHRONOS is maintained as its own Git repository on branch main with local-only
+author configuration. All source, tests, scripts, assets, screenshots,
+documentation and release artifacts are tracked. Runtime caches plus the
+reproducible packaging/build and packaging/dist work folders are excluded by
+.gitignore. Text normalization and binary handling are declared in
+.gitattributes. The initial release commit 5a99e02 was pushed to a new, separate
+public repository at https://github.com/palivaan8-ux/CHRONOS. WindowsClock was
+not modified locally or remotely; its GitHub main commit remains
+316863faa165fd8a7a94ae6351c3d8da1f89fa67.
 
 
 ================================================================================
