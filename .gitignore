@@ -1,0 +1,29 @@
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Local Python environments and secrets
+.venv/
+venv/
+.env
+.env.*
+
+# PyInstaller work folders and raw build outputs (reproducible from scripts/build_release.py)
+packaging/build/
+packaging/dist/
+
+# Editor, OS and miscellaneous local files
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini

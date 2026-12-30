@@ -1,0 +1,803 @@
+================================================================================
+CHRONOS 1.0.0 - TEMPORAL OBSERVATORY
+DEVELOPMENT AND RELEASE VERIFICATION REPORT
+================================================================================
+Report date : 30 December 2026
+Project     : C:\Users\ivaan\Downloads\CHRONOS
+Release     : v1.0.0
+Tagline     : Temporal Observatory
+Status      : COMPLETE - source, 12 modules, 24 screenshots, Windows packages,
+              installer, checksums and documentation delivered and verified.
+Tracked in a local Git repository (branch main); no remote, pushes or external
+publication were configured or made.
+
+
+================================================================================
+1. EXECUTIVE SUMMARY
+================================================================================
+CHRONOS is a native Windows desktop clock suite built with Python and PySide6.
+Every screen is a native Qt widget; signature visuals are painted with
+QPainter and styled with QSS. No HTML, CSS, JavaScript, Electron or embedded
+web view is used in the product.
+
+Delivered:
+  * All twelve modules: Time Portal, World Clock, Alarms, Timers, Stopwatch,
+    Smart Focus, Time Capsule, Weather Clock, Ambient Clock, Clock Studio,
+    Intelligence (Assistant) and Settings.
+  * Midnight and Porcelain themes plus Follow Windows, with live recolouring.
+  * Local JSON state, original vector icon set, sounds and world map data.
+  * 24 retained native screenshots (12 pages x 2 themes), 1440x900 opaque.
+  * Reward-free verification: 57 service tests + 46 GUI tests = 103 passing.
+  * Windows x64 packages: per-user Inno Setup installer, portable onedir ZIP
+    and portable onefile executable, with PE version resource and app icon.
+  * Root SHA256SUMS.txt, release/SHA256SUMS.txt, README.md and this report.
+
+Final verification snapshot:
+  * compileall main.py services ui tests scripts             exit 0
+  * tests.test_services - 57 tests OK (0.447 s observed)
+  * tests.test_gui      - 46 tests OK (31.394 s observed)
+  * release/SHA256SUMS.txt and SHA256SUMS.txt                all entries OK
+  * Portable ZIP smoke, onefile smoke, installed exe smokes  all OK
+  * Silent install, installed-exe run, silent uninstall      all exit 0
+  * Optional Desktop shortcut install/uninstall cycle        OK
+  * Authenticode on installer and executables                NotSigned
+  * Real %LOCALAPPDATA%\CHRONOS profile                      ABSENT (never created)
+
+
+================================================================================
+2. TOOLCHAIN AND HOST
+================================================================================
+Host OS        : Windows 11 x64 (PyInstaller platform string Windows-11-10.0.28000)
+Python         : 3.15.2 (project toolchain venv)
+PySide6        : 6.12.1 (Qt 6.12.1, qVersion() = 6.12.1)
+PyInstaller    : 6.22.3 (contrib hooks 2026.11)
+Pillow         : 13.0.0 (build/screenshot validation only, excluded from bundle)
+tzdata         : 2026.6
+Inno Setup     : 6.7 (ISCC.exe; per-user installer, no admin required)
+Test runner    : Python built-in unittest
+Packaging      : x64 only (windowed GUI subsystem)
+Source control : local Git repository on branch main; initial release commit;
+                 no remote configured, nothing pushed or published
+
+The project commands were run from C:\Users\ivaan\Downloads\CHRONOS using the
+pre-existing toolchain interpreter:
+  C:\Users\ivaan\Downloads\WindowsClock\.venv\Scripts\python.exe
+No file under C:\Users\ivaan\Downloads\WindowsClock was edited. A read-only
+check at release time reported HEAD 316863faa165fd8a7a94ae6351c3d8da1f89fa67
+and zero git status entries; WindowsClock v1.0.1 remains untouched/published.
+
+After release verification, the CHRONOS folder was initialized as its own local
+Git repository (branch main) with local-only author configuration. All source,
+tests, scripts, assets, screenshots, documentation and release artifacts are
+tracked. Runtime caches plus the reproducible packaging/build and packaging/dist
+work folders are excluded by .gitignore. Text normalization and binary handling
+are declared in .gitattributes. No remote was added and no push was performed.
+
+
+================================================================================
+3. MODULE INVENTORY (ALL TWELVE IMPLEMENTED)
+================================================================================
+01 Time Portal (ui/pages/portal.py)
+   Live clock, greeting and date context, primary Focus/Capsule actions, quick
+   action cards and cross-feature stats for Alarms, Timers, Focus, Weather and
+   World Clock. Shortcut values refresh on ticks and service changes.
+
+02 World Clock (ui/pages/world.py, services/time_service.py)
+   Offline atlas of 177 cities and IANA zones; watchlist of up to 12 cities;
+   cards with local time/day context; QPainter Natural Earth land map with
+   daylight terminator, city pins and collision-aware labels/leader lines;
+   Time Lens preview offset with LIVE reset; accent-insensitive ranked search.
+
+03 Alarms (ui/pages/alarms.py, services/alarm_service.py)
+   One-time and weekday-repeating alarms, labels, sound choice, enable/edit/
+   delete, snooze and dismiss. Repeat rules reschedule; persisted alarm config
+   and snooze recovery are tested. Full-screen alert overlay. Ringing is
+   foreground-only while CHRONOS is open.
+
+04 Timers (ui/pages/timers.py, services/timer_service.py)
+   Four seeded presets (1, 3, 5, 10 minutes); multiple concurrent timers with
+   start/pause/resume/finish/restart/dismiss/edit/delete, progress and queueing
+   of finished alerts. Definitions persist; running timers reload idle.
+
+05 Stopwatch (ui/pages/stopwatch.py, services/stopwatch_service.py)
+   Start/pause/reset, lap recording, fastest/slowest stats, best/slowest lap
+   highlighting, elapsed formatting and keyboard shortcuts. Session-only.
+
+06 Smart Focus (ui/pages/focus.py, services/focus_service.py)
+   Focus countdown with default/minimum 30 minutes and maximum 240 minutes,
+   intention line, pause/resume/end, automatic short and long breaks, optional
+   chime and Soft rain/Brown noise ambience, seven-day focus chart, persisted
+   history/settings. Skip breaks is explicit and OFF by default. Saving new
+   defaults affects future periods and automatic breaks, never the active
+   countdown. Direct skip is allowed only during an unpaused break.
+
+07 Time Capsule (ui/pages/capsules.py, services/capsule_service.py)
+   Create, validate, persist, countdown, sort and unseal letters to the future.
+   Sealed messages are withheld until the unlock moment and refused early;
+   opened messages display in full. Plaintext local storage only, never
+   represented as encrypted.
+
+08 Weather Clock (ui/pages/weather.py, services/weather_service.py)
+   Manual Atmosphere Studio staging/apply with validation and unit conversion
+   across every reading, QPainter weather scene, plus optional Open-Meteo sync
+   on explicit user action. Live payload validation is strict and atomic:
+   failed/malformed responses keep the previous atmosphere intact.
+
+09 Ambient Clock (ui/pages/ambient.py, services/ambient_service.py)
+   Six QPainter scenes with live clock, Soft rain/Brown noise choices, breathing
+   pacer and sleep timer. Ambient sleep expiry never overwrites an active Focus
+   session's own ambience; Focus ambience None properly silences Ambient.
+
+10 Clock Studio (ui/pages/studio.py, services/studio_service.py)
+   Holo clock atelier with five faces (Orbital, Aurum, Celestial, Minimal,
+   Roman), palettes, typography/display controls and glow. Up to 12 named
+   presets save/apply/overwrite/delete; reset restores defaults but keeps
+   presets. Preset cards survive blocked repopulation without selection drift.
+
+11 Intelligence / Assistant (ui/pages/assistant.py, services/assistant_service.py)
+   A deterministic, private, on-device intent engine - explicitly NOT a cloud
+   LLM. Supported plain-text requests drive real alarms, timers, Focus,
+   weather, World Clock and related local services; errors return service
+   guidance. Suggestions, plain-text history, clear and persistence supported.
+
+12 Settings (ui/pages/settings.py)
+   Appearance cards (Midnight, Porcelain, Follow Windows), Focus defaults and
+   off-by-default Skip breaks staging/save, transparency and limitations,
+   storage path reveal/copy actions, clipboard/profile-folder actions, and
+   version/build disclosures including the unsigned-build notice.
+
+Design system:
+  * Dark Midnight (#050812 base, #3DE5FF accent) and light Porcelain
+    (#EFF4FB base) palettes in ui/theme.py; Follow Windows resolves and reacts
+    to system colour scheme. QSS template roles recolour live widgets.
+  * Custom QPainter HoloClock, BackdropWidget, AlertOverlay, Holo faces,
+    world map, weather/ambient scenes; original Fluent line-icon SVGs rendered
+    through QSvgRenderer.
+  * Frameless window with native WM_NCHITTEST handling for drag/resize/caption
+    buttons, taskbar identity CHRONOS.TemporalObservatory.Desktop.1.
+  * 48 original SVG icons + 2 PNG brand marks + 2 ICO files; 8 WAV sounds;
+    Natural Earth 110m land GeoJSON (127 features).
+
+
+================================================================================
+4. ARCHITECTURE AND KEY IMPLEMENTATION FILES
+================================================================================
+main.py
+   Sets taskbar app ID, creates QApplication/MainWindow. Handles --version
+   (CHRONOS 1.0.0) and --self-check. Frozen windowed builds have no stdout
+   stream, so --version/--self-check write through Win32 WriteFile to an
+   inherited pipe or briefly attached parent console. --self-check performs
+   no Storage or window construction and writes no profile.
+
+services/paths.py
+   Frozen-aware resource root: when sys.frozen, APP_ROOT is sys._MEIPASS
+   (PyInstaller 6 onedir _internal folder or onefile private _MEI temp folder);
+   from source it is the project root. ASSETS_DIR/ICONS_DIR/SOUNDS_DIR/MAPS_DIR
+   therefore resolve identically in source, onedir and onefile.
+
+services/
+   storage.py        atomic JSON state, deep-copy accessors, corrupt-file
+                     quarantine and save-error reporting; ignores legacy
+                     WINDOWSCLOCK_DATA_DIR.
+   time_service.py   177-city atlas, ranked/accent-insensitive search, zone
+                     lookup, daylight math and display helpers.
+   alarm_service.py, timer_service.py, stopwatch_service.py, focus_service.py,
+   capsule_service.py, weather_service.py, studio_service.py, ambient_service.py,
+   assistant_service.py, sound_service.py, paths.py, __init__.py
+   SoundService prefers Qt Multimedia QSoundEffect, falls back to winsound,
+   and supports the deterministic dummy test backend.
+
+ui/
+   theme.py          Midnight/Porcelain tokens, QSS template, live role
+                     colours, accent_text (#006FAF light / #3DE5FF dark),
+                     fonts and reduced-motion helper.
+   chrome.py         frameless title bar, sidebar navigation, caption buttons.
+   widgets.py        BackdropWidget, AlertOverlay, buttons/toggles/labels and
+                     reusable painted components.
+   holo.py           QPainter Holo clock renderer for Studio/Portal previews.
+   icons.py          runtime SVG recolouring/rendering, app icon loading.
+   pages/            12 module pages + common.py + __init__.py.
+
+tests/test_services.py     57 service-level tests
+tests/test_gui.py          46 native MainWindow tests with isolated profiles
+scripts/capture_screenshots.py   native staged screenshot harness
+scripts/generate_app_icon.py     brand/app icon generator (Pillow build-time)
+scripts/build_release.py         PyInstaller + zip + Inno + checksum pipeline
+scripts/smoke_packaged.py        frozen-executable smoke harness (Windows)
+packaging/chronos.spec           onedir/onefile PyInstaller spec
+packaging/version_info.txt       Windows PE version resource (1.0.0.0/1.0.0)
+installer/CHRONOS.iss            Inno Setup 6 installer script
+installer/README.txt             quick-start copied into release/ and installed
+
+
+================================================================================
+5. POLICY AND HONESTY REQUIREMENTS - IMPLEMENTATION EVIDENCE
+================================================================================
+Focus defaults and breaks
+  * MIN_FOCUS_MINUTES = 30, MAX_FOCUS_MINUTES = 240, default 30.
+  * Automatic short/long breaks start when a focus period completes.
+  * Skip breaks is an explicit switch, off by default; no hidden skipping.
+  * Saving defaults updates Focus settings and shapes future periods and
+    automatic breaks without changing the active countdown. Verified by
+    service test test_defaults_and_validation_are_atomic and by GUI tests
+    test_active_session_keeps_countdown_while_saved_defaults_shape_future_breaks,
+    test_skip_breaks_opt_out_rolls_directly_into_next_focus, and
+    test_long_break_follows_fourth_focus_and_chime_opt_out.
+
+Assistant
+  * UI labels it as a deterministic, private on-device intent engine, not a
+    cloud LLM. No network, no model weights, no generative service.
+  * Parses supported intents into real local service calls; failures return
+    service messages. Verified by service AssistantServiceTests and GUI
+    AssistantTests. No LLM/chatbot capability is claimed.
+
+Weather
+  * Manual Atmosphere Studio is the default; live data is never fabricated.
+  * Open-Meteo geocoding/forecast HTTPS calls happen only on explicit sync;
+    only stdlib urllib is used. A failed/malformed live payload is rejected
+    atomically, preserving the previous atmosphere.
+  * Verified by service tests test_sync_live_success_failure_and_persistence,
+    test_fetch_current_wraps_unknown_errors, test_open_meteo_adapter_maps_
+    geocoding_and_forecast, test_corrupt_saved_weather_falls_back_to_defaults
+    and GUI tests test_live_sync_success_is_explicit_gated_and_persisted,
+    test_failed_and_malformed_live_syncs_keep_previous_atmosphere.
+
+Time Capsules
+  * Time-locked local plaintext. UI/Settings and README disclose that this is
+    not encryption; nothing is represented as secure or secret storage.
+
+Foreground-only ringing
+  * Alarms, timers and focus chimes are driven by the open app; no service,
+    Task Scheduler job or tray daemon is installed. Sidebar footer and module
+    copy disclose "Rings while the app is open". Verified by shell disclosure
+    test and by the absence of any background component in the packages.
+
+Unsigned build
+  * Settings, installer README, project README and this report disclose that
+    the build is unsigned. Actual Get-AuthenticodeSignature status is
+    NotSigned (section 9). No signing certificate, fake publisher signature,
+    ratings, stars, reviews, install counts or engagement metrics are claimed
+    or invented.
+
+Local profile isolation
+  * State path: %LOCALAPPDATA%\CHRONOS\state.json, or CHRONOS_DATA_DIR.
+  * All tests, captures, smokes and installer runs used throw-away profiles.
+  * Real %LOCALAPPDATA%\CHRONOS was absent before and after every release
+    operation and at final check.
+
+
+================================================================================
+6. AUTOMATED TEST VERIFICATION
+================================================================================
+Final command (from project root):
+  python -X utf8 -m compileall -q main.py services ui tests scripts
+  python -X utf8 -m unittest tests.test_services -v
+  python -X utf8 -m unittest tests.test_gui -v
+
+Results:
+  compileall                         exit 0, no output
+  tests.test_services                57 tests ran, OK in 0.447 s
+  tests.test_gui                     46 tests ran, OK in 31.394 s
+  Combined                           103 tests passed, 0 failed, 0 errors
+  Real %LOCALAPPDATA%\CHRONOS        ABSENT after the run
+  Logs: %TEMP%\opencode\chronos-services.log (7,453 bytes)
+        %TEMP%\opencode\chronos-gui.log      (6,997 bytes)
+
+Service test classes (57 tests):
+  StorageTests (5), TimeServiceTests (3), AlarmServiceTests (8),
+  TimerServiceTests (6), StopwatchServiceTests (2), FocusServiceTests (8),
+  CapsuleServiceTests (4), WeatherServiceTests (7), StudioServiceTests (3),
+  AmbientServiceTests (2), SoundServiceTests (2), AssistantServiceTests (7).
+
+GUI test classes (46 tests, real MainWindow, fake clocks, dummy sound):
+  ShellTests, PortalTests, WorldTests, AlarmTests, TimerTests, StopwatchTests,
+  FocusTests, CapsulesTests, WeatherTests, AmbientTests, StudioTests,
+  AssistantTests, SettingsTests.
+
+Notable regression coverage:
+  * Live theme switch recolours portal links, sidebar footer and opened capsule
+    prose through dark -> light -> dark in QPalette (not just token values).
+  * Dense 12-city Europe/Japan watchlist produces 12 in-bounds, pairwise
+    non-overlapping label rectangles and a painted map grab consumes the same
+    layout.
+  * Weather live payload validation rejects missing/invalid required fields
+    atomically; manual lookup does not reuse a stale live city.
+  * Assistant-started Focus silences Ambient even when Focus ambience is None;
+    sleep-timer expiry does not overwrite Focus ambience.
+  * Studio preset selection survives blocked repopulation.
+  * Focus saved defaults shape future periods and automatic breaks while the
+    active countdown remains unchanged; Skip breaks is off by default.
+  * All tests use CHRONOS_DATA_DIR under temp directories, fake clocks, dummy
+    audio and a gated in-process weather fetcher (no network, no real profile).
+
+
+================================================================================
+7. VISUAL QA, RETAINED SCREENSHOTS AND SCREENSHOT-DRIVEN FIXES
+================================================================================
+Capture mechanism:
+  scripts/capture_screenshots.py renders the real MainWindow with the native
+  Qt "windows" platform, CHRONOS_DATA_DIR set to a throw-away
+  chronos-capture-* profile, CHRONOS_SOUND_BACKEND=dummy,
+  CHRONOS_REDUCED_MOTION=1, and deterministic staged data. Images are opaque
+  full-window grabs at 1440x900, not browser/mock-ups. Final capture pass:
+  30 December 2026 15:58 local; 24 PNG files written under docs/screenshots.
+  Log: %TEMP%\opencode\chronos-capture.log (captured 24 native screenshots).
+
+Retained set (12 pages x Midnight dark / Porcelain light):
+  dark/01_time_portal.png       light/01_time_portal.png
+  dark/02_world_clock.png       light/02_world_clock.png
+  dark/03_alarm_system.png      light/03_alarm_system.png
+  dark/04_timers.png            light/04_timers.png
+  dark/05_stopwatch.png         light/05_stopwatch.png
+  dark/06_focus_sessions.png    light/06_focus_sessions.png
+  dark/07_time_capsule.png      light/07_time_capsule.png
+  dark/08_weather_clock.png     light/08_weather_clock.png
+  dark/09_ambient_clock.png     light/09_ambient_clock.png
+  dark/10_clock_studio.png      light/10_clock_studio.png
+  dark/11_intelligence.png      light/11_intelligence.png
+  dark/12_settings.png          light/12_settings.png
+  All 24 verified by Pillow: 1440x900, mode RGB (opaque).
+  Dark set total 2,717,560 bytes; light set total 2,634,218 bytes.
+  Settings screenshots intentionally show the temporary capture profile path
+  and an ISOLATED PROFILE indicator as honest isolation evidence.
+
+Review process:
+  * First pass: all 24 screenshots inspected theme by theme.
+  * Second pass: affected dark World Clock and light Portal, World Clock,
+    Settings, Focus, Ambient, Assistant, Timers reviewed after fixes; final
+    capture re-run inspected for both dark/light World Clock, light Portal,
+    Settings, Focus, Ambient, Assistant and Timers.
+
+Fix 1 - theme contrast / construction-time inline colours
+  Observed in Porcelain: sidebar footer title/dot, compact portal ghost links
+  and opened capsule prose kept dark-theme inline colours after switching and
+  became hard to read on white/pale surfaces; small accent lettering was too
+  bright in light mode.
+  Changes:
+    - ui/theme.py: added QSS roles footerTitle, capsuleMessage,
+      QLabel#sidebarPrivacyDot, QPushButton[role="ghost"][density="compact"];
+      $accent_text resolves to light accent_pressed #006FAF in Porcelain and
+      dark accent #3DE5FF in Midnight.
+    - ui/chrome.py: footer text uses QSS roles; exposes privacy_label and
+      privacy_detail; dot uses objectName styling.
+    - ui/pages/portal.py: compact ghost links set role/density properties
+      instead of creation-time inline styleSheets.
+    - ui/pages/capsules.py: opened message uses role="capsuleMessage".
+  Regression: ShellTests.test_theme_switches_recolor_links_footer_and_
+  capsule_text checks live QPalette WindowText colours through dark -> light
+  -> dark. Final test run passes.
+
+Fix 2 - World Clock map label collisions
+  Observed: fixed above-pin labels overlapped for nearby cities (for example
+  London and Paris) and in dense watchlists.
+  Changes:
+    - ui/pages/world.py: added _label_font() and _label_rects(w, h) with
+      collision-aware placement: up to 5 rows above/below a pin, center/right/
+      left anchors, penalties for label overlaps and marker hits, clamping
+      within map margins; picks least-displaced readable candidate.
+    - QPainter draws all hairline leader lines beneath markers and pills so a
+      displaced label stays tied to its pin without painting across captions.
+  Regression: WorldTests.test_map_label_layout_avoids_collisions_for_dense_
+  watchlists adds Paris, Berlin, Madrid, Rome, Amsterdam, Brussels, Seoul and
+  Osaka to the defaults (12 cities). During development a 3-row version left
+  an 8.3x1.8 px Brussels/Paris overlap in the stress case; expanding to 5 rows
+  and drawing leaders first produced 0 overlaps. Final test verifies all 12
+  labels inside map margins and pairwise non-overlap under the 4 px
+  horizontal / 3 px vertical margin assertion, and that painted map rendering
+  succeeds. Final test run passes.
+
+
+================================================================================
+8. WINDOWS PACKAGING
+================================================================================
+Build entry point:
+  python -X utf8 scripts\build_release.py
+Pipeline performed:
+  1. Version consistency gate across services/paths.py,
+     packaging/version_info.txt, packaging/chronos.spec and
+     installer/CHRONOS.iss (all 1.0.0; PE fixed version 1.0.0.0).
+  2. Clean PyInstaller onedir build with CHRONOS_BUILD_VARIANT=onedir:
+     packaging\dist\onedir\CHRONOS\CHRONOS.exe + _internal.
+  3. Clean PyInstaller onefile build with CHRONOS_BUILD_VARIANT=onefile:
+     packaging\dist\onefile\CHRONOS.exe.
+  4. Payload check: 52 icon files, 8 WAV files, 1 GeoJSON map, 795 files total
+     (final pruned bundle); tzdata zones and qwindows.dll present.
+  5. Portable ZIP created; onefile copied to release; installer compiled with
+     ISCC.exe /Qp installer\CHRONOS.iss; README.txt staged.
+  6. SHA-256 digests generated into release\SHA256SUMS.txt and root
+     SHA256SUMS.txt (root paths prefixed release/).
+
+Final build log: %TEMP%\opencode\chronos-build-full.log
+Build times observed:
+  PyInstaller onedir  : ok in 113.9 s (0 warning/error lines at WARN level)
+  PyInstaller onefile : ok in 126.7 s (0 warning/error lines at WARN level)
+  Portable ZIP        : 795 files in 7.6 s
+  Inno Setup 6        : ok in 60.0 s
+Logs retained:
+  packaging\build\logs\pyinstaller-onedir.log   (4 lines: version/platform)
+  packaging\build\logs\pyinstaller-onefile.log  (4 lines)
+  packaging\build\logs\inno-setup.log           (3 lines: Preprocessing; quiet)
+  packaging\build\onedir\chronos\warn-chronos.txt and onefile equivalent:
+  only optional/platform-specific missing names (pwd, grp, fcntl, posix,
+  resource, _scproxy, etc.); no project module or asset is reported missing,
+  and packaged --self-check plus GUI smokes below passed.
+
+Spec details (packaging/chronos.spec):
+  * Single spec selects onedir or onefile through CHRONOS_BUILD_VARIANT.
+  * Windowed (console=False), app icon assets/icons/chronos.ico, PE version
+    resource packaging/version_info.txt, UPX disabled.
+  * Datas: entire assets/ tree (52 icon files, 8 WAV sounds, Natural Earth
+    GeoJSON) and tzdata data files (605 zoneinfo files); hidden imports:
+    tzdata submodules + winsound. PySide6 hooks collect Qt Core/Gui/Widgets/
+    Svg/Multimedia plus platform, imageformat, iconengine, multimedia and TLS
+    plugins.
+  * Unused PySide6 example translations (128 files) filtered from datas,
+    reducing final bundle from 923 to 795 files and trimming release size.
+  * PyInstaller 6 layout confirmed: onedir CHRONOS.exe + _internal/; frozen
+    asset root verified as _internal\assets (onedir) and _MEI...\assets
+    (onefile), so services/paths.py frozen support is exercised.
+
+PE version resource verified on packaged CHRONOS.exe:
+  FileVersion       1.0.0
+  ProductVersion    1.0.0
+  FileDescription   CHRONOS - Temporal Observatory
+  ProductName       CHRONOS
+  CompanyName       CHRONOS
+  OriginalFilename  CHRONOS.exe
+  LegalCopyright    Copyright (C) 2026 CHRONOS contributors. MIT License.
+
+Installer script details (installer/CHRONOS.iss):
+  * Inno Setup 6.7, AppId {{F9BA09B6-2949-408D-BC92-7846C0BABDC5},
+    AppName CHRONOS, AppVersion 1.0.0, publisher CHRONOS.
+  * Per-user PrivilegesRequired=lowest; installs to
+    %LOCALAPPDATA%\Programs\CHRONOS; no UAC prompt.
+  * SetupIconFile assets\icons\chronos.ico; LicenseFile LICENSE; installed
+    README.txt; UninstallDisplayIcon {app}\CHRONOS.exe.
+  * Start Menu folder with CHRONOS and Uninstall CHRONOS shortcuts; optional
+    Desktop shortcut task "desktopicon" is unchecked by default.
+  * Source payload: packaging\dist\onedir\CHRONOS\* plus LICENSE and
+    installer/README.txt. Output: release\CHRONOS-Setup-1.0.0.exe.
+  * Uninstall removes installed program files/shortcuts/registry entry and
+    deliberately preserves %LOCALAPPDATA%\CHRONOS user data.
+  * Installer metadata: FileVersion 1.0.0, ProductVersion 1.0.0,
+    FileDescription "CHRONOS 1.0.0 - Temporal Observatory Setup".
+
+
+================================================================================
+9. RELEASE ARTIFACTS, SIZES, SHA-256 AND SIGNATURE STATUS
+================================================================================
+Release folder: C:\Users\ivaan\Downloads\CHRONOS\release
+
+A) CHRONOS-Setup-1.0.0.exe
+   Kind            : Inno Setup per-user installer (x64 windowed app payload)
+   Size            : 46,807,304 bytes
+   SHA-256         : 0fc1c44badafdb5758d2a2fc81838d69fb5016a8107416a6737468277d73001e
+   Authenticode    : NotSigned
+   Version info    : FileVersion 1.0.0, ProductVersion 1.0.0
+
+B) CHRONOS-1.0.0-portable-windows-x64.zip
+   Kind            : portable onedir ZIP, extract and run CHRONOS\CHRONOS.exe
+   Size            : 65,940,674 bytes
+   SHA-256         : d1ba97cbe47504c9eaa12c47e60369c2d4aefd5860475c1728a3753b78cb0e36
+   Archive check   : zipfile.testzip() None; 795 file entries; all names under
+                     CHRONOS/; no absolute or .. path; top-level only CHRONOS;
+                     61 assets entries (52 icons + 8 WAV + 1 GeoJSON), 605
+                     tzdata entries; unpacked CHRONOS.exe 2,712,826 bytes.
+   Embedded exe    : NotSigned (identical hash to packaging dist onedir exe:
+                     9713fd127fcddf33b81c7ff62895e5dbe029155500b4ef187a938866a27b7d3d)
+   Size on disk    : 151,130,979 bytes uncompressed across all ZIP entries.
+
+C) CHRONOS-1.0.0-onefile-windows-x64.exe
+   Kind            : portable single-file PyInstaller executable
+   Size            : 63,793,749 bytes
+   SHA-256         : 2fa6ad14087ccdc92aaaa3425b79c4510416761b270a842da572337757091066
+   Authenticode    : NotSigned
+
+D) README.txt (staged quick start; also installed with app)
+   Size            : 2,048 bytes
+   SHA-256         : 5bc9e30761be2d4c7c06f9e3569b2354c04da6b089cbac5e4b43feddeb3b755b
+
+E) Raw build outputs retained under packaging\dist:
+   packaging\dist\onedir\CHRONOS\CHRONOS.exe  (2,712,826 bytes, NotSigned)
+   packaging\dist\onefile\CHRONOS.exe
+   Logs and warn files retained under packaging\build.
+
+Checksum files:
+  release\SHA256SUMS.txt   entries A-D with names relative to release/
+  SHA256SUMS.txt           entries with paths relative to project root
+                           (prefixed release/)
+  Independent verification script recomputed every digest; all matched
+  (captured in %TEMP%\opencode\chronos-artifact-check.log).
+
+NotSigned evidence:
+  Get-AuthenticodeSignature reported NotSigned for:
+    release\CHRONOS-Setup-1.0.0.exe
+    release\CHRONOS-1.0.0-onefile-windows-x64.exe
+    packaging\dist\onedir\CHRONOS\CHRONOS.exe
+    installed %LOCALAPPDATA%\Programs\CHRONOS\CHRONOS.exe
+  The portable ZIP is a container and carries no Authenticode signature; its
+  contained executable is NotSigned. This limitation is disclosed in the app
+  Settings page, release/README.txt, project README.md and this report.
+
+
+================================================================================
+10. PACKAGED EXECUTABLE, INSTALLER AND UNINSTALLER EVIDENCE
+================================================================================
+10.1 --version and --self-check
+  Source mode:
+    python -X utf8 main.py --version  -> CHRONOS 1.0.0
+    python -X utf8 main.py --self-check -> self-check: OK (frozen: no)
+  Release onefile:
+    & release\CHRONOS-1.0.0-onefile-windows-x64.exe --version
+      -> CHRONOS 1.0.0
+    --self-check exit 0, frozen: yes
+  Installed onedir exe:
+    & %LOCALAPPDATA%\Programs\CHRONOS\CHRONOS.exe --version
+      -> CHRONOS 1.0.0
+    --self-check exit 0, frozen: yes
+  Extracted portable ZIP exe:
+    smoke --version -> CHRONOS 1.0.0 exit 0; self-check OK
+
+  Self-check observed lines (release onefile and installed onedir):
+    CHRONOS 1.0.0 self-check
+    frozen: yes
+    assets: <bundle root>\assets
+    icons: 48 SVG (48 valid), 2 PNG, 2 ICO
+    qt: 6.12.1, plugins: <bundle root>\PySide6\plugins
+    qt plugins: windows=ok, multimedia=ok
+    sounds: 8/8 RIFF/WAVE files readable
+    maps: 1 GeoJSON, 127 land features
+    timezones: Europe/London=UTC+00:00, Asia/Tokyo=UTC+09:00,
+               America/New_York=UTC-05:00, Asia/Kolkata=UTC+05:30
+    self-check: OK
+  Self-check constructs no Storage/MainWindow; real profile stayed absent.
+  For onedir, plugin path resolved to
+  ...\CHRONOS\_internal\PySide6\plugins; for onefile it resolved inside the
+  extracted _MEI temp folder, confirming _MEIPASS-aware resource resolution.
+
+10.2 Isolated GUI smoke tests (scripts\smoke_packaged.py)
+  Each run: fresh temp root with separate profile/ and workdir/; cwd is the
+  empty workdir (outside bundle); CHRONOS_DATA_DIR points to temp profile;
+  CHRONOS_REDUCED_MOTION=1; --sound-backend dummy unless noted; native Win32
+  enumeration finds a visible CHRONOS window belonging to the launched
+  process tree; seed state.json is parsed; WM_CLOSE is posted; exit code is
+  awaited; temp root removed; real %LOCALAPPDATA%\CHRONOS fingerprint checked
+  before/after.
+
+  Run 1 - extracted portable ZIP (CHRONOS\CHRONOS.exe), dummy backend
+    --version : CHRONOS 1.0.0 (exit 0)
+    --self-check : OK
+    GUI window : 'CHRONOS - Temporal Observatory' (em dash in app title),
+                 rect 1480x932, visible 0.99 s after launch
+    State      : 522 bytes, 4 keys: last_page, timers, version, world_cities;
+                 profile files ['state.json']; only profile/ and workdir/ in temp
+    Close      : WM_CLOSE -> exit code 0 in 0.08 s
+    Isolation  : real profile absent before/after; temp removed
+    Log        : %TEMP%\opencode\chronos-smoke-portable-zip.log
+
+  Run 2 - release onefile EXE, dummy backend, startup timeout 180 s
+    --version : CHRONOS 1.0.0 (exit 0)
+    --self-check : OK
+    GUI window : rect 1480x932, visible 4.07 s after launch
+    State      : 522 bytes, same 4 seed keys, profile ['state.json']
+    Close      : WM_CLOSE -> exit code 0 in 0.65 s
+    Isolation  : real profile absent before/after; temp removed
+    Log        : %TEMP%\opencode\chronos-smoke-onefile.log
+    Note: earlier iteration of the larger bundle (923 files) took about 47 s
+    on a cold launch while real-time AV scanned the new binary. Final 795-file
+    bundle took 4.07 s; onefile still extracts on every launch.
+
+  Run 3 - installed exe (C:\Users\ivaan\AppData\Local\Programs\CHRONOS\CHRONOS.exe)
+           dummy backend
+    --version : CHRONOS 1.0.0 (exit 0)
+    --self-check : OK
+    GUI window : rect 1480x932, visible 1.30 s after launch
+    State      : 522 bytes, same 4 seed keys, profile ['state.json']
+    Close      : WM_CLOSE -> exit code 0 in 0.10 s
+    Isolation  : real profile absent before/after; temp removed
+    Log        : %TEMP%\opencode\chronos-smoke-installed.log
+
+  Run 4 - installed exe, --sound-backend auto (default Qt Multimedia path)
+    --version : CHRONOS 1.0.0; --self-check : OK
+    GUI window : rect 1480x932, visible 1.14 s after launch
+    State      : 522 bytes, same 4 keys
+    Close      : WM_CLOSE -> exit code 0 in 0.11 s
+    Isolation  : real profile absent before/after; temp removed
+    Log        : %TEMP%\opencode\chronos-smoke-installed-auto.log
+    Scope: verifies the default backend path does not block launch/window;
+    actual acoustic speaker output is not asserted by automation (dummy
+    backend used for deterministic alert tests; WAV headers validated 8/8).
+
+  Smoke process cleanup: no CHRONOS processes remained after runs; no
+  chronos-smoke-* temp profiles remained from completed runs.
+
+10.3 Installer cycle 1 - default silent per-user install and uninstall
+  Command:
+    release\CHRONOS-Setup-1.0.0.exe /VERYSILENT /SUPPRESSMSGBOXES
+      /NORESTART /SP- /LOG=%TEMP%\opencode\chronos-install.log
+  Installer launcher exit code: 0; Inno log "Installation process succeeded.
+  Need to restart Windows? No."; installation took under a second of logged
+  finalization and copied payload to %LOCALAPPDATA%\Programs\CHRONOS.
+  Installed files: CHRONOS.exe, _internal\ (69 top-level entries incl.
+  assets, PySide6, shiboken6, tzdata), LICENSE, README.txt, unins000.dat,
+  unins000.exe.
+  Installed CHRONOS.exe SHA-256:
+    9713fd127fcddf33b81c7ff62895e5dbe029155500b4ef187a938866a27b7d3d
+    (matches raw packaging\dist\onedir\CHRONOS\CHRONOS.exe)
+  Installed CHRONOS.exe version: FileVersion 1.0.0, ProductVersion 1.0.0,
+    FileDescription "CHRONOS - Temporal Observatory", OriginalFilename
+    "CHRONOS.exe"; Authenticode NotSigned. Version/self-check/smoke runs in
+    section 10.1-10.2 done against this installed copy, all passed.
+  Start Menu shortcut folder created:
+    %APPDATA%\Microsoft\Windows\Start Menu\Programs\CHRONOS
+      CHRONOS.lnk           (2,228 bytes)
+      Uninstall CHRONOS.lnk (1,269 bytes)
+  Desktop shortcut: absent by default (task unchecked as designed).
+  Uninstall registry entry created at
+    HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\
+      {F9BA09B6-2949-408D-BC92-7846C0BABDC5}_is1
+    DisplayName       CHRONOS 1.0.0 - Temporal Observatory
+    DisplayVersion    1.0.0
+    Publisher         CHRONOS
+    InstallLocation   C:\Users\ivaan\AppData\Local\Programs\CHRONOS\
+    DisplayIcon       ...\CHRONOS.exe
+    UninstallString   "...\unins000.exe"
+    EstimatedSize     151,929 KB
+  Uninstall command:
+    %LOCALAPPDATA%\Programs\CHRONOS\unins000.exe /VERYSILENT
+      /SUPPRESSMSGBOXES /NORESTART /LOG=%TEMP%\opencode\chronos-uninstall.log
+  Uninstaller launcher exit code 0; Inno log "Uninstallation process
+  succeeded. Removed all? Yes"; install directory removed (initial directory
+  busy retry succeeded), Start Menu folder removed, registry key removed,
+  desktop shortcut still absent. Real %LOCALAPPDATA%\CHRONOS remained absent.
+  Logs: %TEMP%\opencode\chronos-install.log (291,490 bytes)
+        %TEMP%\opencode\chronos-uninstall.log (110,093 bytes)
+
+10.4 Installer cycle 2 - optional Desktop shortcut task
+  Command:
+    release\CHRONOS-Setup-1.0.0.exe /VERYSILENT /SUPPRESSMSGBOXES
+      /NORESTART /SP- /MERGETASKS="desktopicon"
+      /LOG=%TEMP%\opencode\chronos-install-desktop-task.log
+  Installer exit 0; installed=True; Desktop shortcut CHRONOS.lnk created at
+  the user's Desktop and its shell-link target is
+    C:\Users\ivaan\AppData\Local\Programs\CHRONOS\CHRONOS.exe
+  Silent uninstall of this copy exit 0; afterward:
+    install_dir_exists=False
+    desktop_shortcut_exists=False
+    start_menu_exists=False
+    registry_exists=False
+    REAL_PROFILE_ABSENT
+  Logs: %TEMP%\opencode\chronos-install-desktop-task.log (291,764 bytes)
+        %TEMP%\opencode\chronos-uninstall-desktop-task.log (110,193 bytes)
+
+10.5 Final machine cleanliness check
+  chronos_processes=0
+  real %LOCALAPPDATA%\CHRONOS exists=False
+  %LOCALAPPDATA%\Programs\CHRONOS exists=False
+  Start Menu CHRONOS folder exists=False
+  Uninstall registry key exists=False
+  Desktop CHRONOS.lnk exists=False
+
+
+================================================================================
+11. ISOLATION AND NON-INTERFERENCE WITH WINDOWSCLOCK
+================================================================================
+  * Real CHRONOS runtime profile %LOCALAPPDATA%\CHRONOS was confirmed absent
+    before tests, captures, builds, packaging, smokes and install cycles, and
+    after all release operations.
+  * WindowsClock (C:\Users\ivaan\Downloads\WindowsClock) was only used as the
+    already-existing toolchain venv provider. Read-only git check:
+    HEAD = 316863faa165fd8a7a94ae6351c3d8da1f89fa67; status entries = 0.
+    WindowsClock v1.0.1 remains untouched/published.
+  * services/storage.py deliberately ignores WINDOWSCLOCK_DATA_DIR; test
+    test_default_path_honours_override_and_ignores_legacy_variable passes.
+  * CHRONOS build outputs, installer files, registry uninstall key and
+    shortcuts are named CHRONOS / CHRONOS-Setup-1.0.0 only; all test-created
+    shortcuts, install dirs and registry entries were removed afterward.
+  * Captures, tests and smokes used throw-away directories under system temp
+    and removed them; no test touched the network or real user profile.
+
+
+================================================================================
+12. REPRODUCIBILITY COMMANDS
+================================================================================
+From C:\Users\ivaan\Downloads\CHRONOS (with project Python environment):
+  Test:
+    python -X utf8 -m compileall -q main.py services ui tests scripts
+    python -X utf8 -m unittest tests.test_services -v
+    python -X utf8 -m unittest tests.test_gui -v
+  Capture screenshots (isolated temp profile, 24 PNGs):
+    python -X utf8 scripts\capture_screenshots.py
+  Build all release artifacts (needs Inno Setup 6 ISCC.exe):
+    python -X utf8 scripts\build_release.py
+  Smoke frozen executables:
+    python -X utf8 scripts\smoke_packaged.py packaging\dist\onedir\CHRONOS\CHRONOS.exe --label onedir
+    python -X utf8 scripts\smoke_packaged.py packaging\dist\onefile\CHRONOS.exe --label onefile --startup-timeout 180
+    python -X utf8 scripts\smoke_packaged.py %LOCALAPPDATA%\Programs\CHRONOS\CHRONOS.exe --label installed
+  Installer build (if run manually after onedir payload exists):
+    "C:\Users\ivaan\AppData\Local\Programs\Inno Setup 6\ISCC.exe" installer\CHRONOS.iss
+  Verify hashes (PowerShell, examples):
+    Get-FileHash release\CHRONOS-Setup-1.0.0.exe -Algorithm SHA256
+    Get-FileHash release\CHRONOS-1.0.0-portable-windows-x64.zip -Algorithm SHA256
+    Get-FileHash release\CHRONOS-1.0.0-onefile-windows-x64.exe -Algorithm SHA256
+    Get-AuthenticodeSignature release\CHRONOS-Setup-1.0.0.exe
+  Note: build_release.py --help documents --skip-installer, --keep-release and
+  --zip-only for development iterations; final artifacts were produced by the
+  plain full build command above.
+
+
+================================================================================
+13. KNOWN LIMITATIONS (DISCLOSED, NOT DEFECTS HIDDEN)
+================================================================================
+  * Unsigned: no Authenticode certificate, no SmartScreen reputation, no
+    auto-updater, no store/package-index publication, no code signing.
+  * Foreground only: no Windows service, tray daemon, Task Scheduler or toast
+    integration. Alarms/timers/focus chimes ring only while CHRONOS is open;
+    sleeping/shutting down the machine or closing the app prevents ringing.
+  * Onefile startup: self-extraction to %TEMP%\_MEI* on each launch adds
+    startup time (4.07 s in final measured smoke; earlier cold AV-scanned
+    launch about 47 s) and ~151 MB temporary disk while running. Setup and
+    portable ZIP are recommended; packaged builds are Windows x64 only.
+  * Windows 10 is allowed by installer MinVersion=10.0, but release
+    verification was performed on Windows 11 x64 only; other architectures
+    (ARM64, x86) are not built.
+  * Time Capsules use application-level time locking over local plaintext;
+    they are not encrypted, authenticated or tamper-proof. Not for secrets.
+  * Assistant is rule/intent-based and deterministic, not an LLM, with a
+    limited supported command set; history is local plaintext.
+  * Weather live mode depends on third-party Open-Meteo availability and
+    network; only user-triggered. Automated tests use gated in-process fetch
+    and adapter mapping tests, so a real internet Open-Meteo request was not
+    part of final automated verification. Manual studio remains fully offline.
+  * Running timers reload idle and Stopwatch is session-only; no background
+    timekeeping after exit. CHRONOS does not alter Windows power settings.
+  * Audible sound output was not acoustically asserted; packaged default
+    audio path was launched successfully and all 8 bundled WAV headers were
+    validated, while alert logic is tested with the deterministic dummy backend.
+  * No unresolved technical blockers or failing checks remain in the requested
+    scope; packaging and verification are complete.
+
+
+================================================================================
+14. EVIDENCE INDEX
+================================================================================
+Project docs:
+  README.md
+  CHRONOS_DEVELOPMENT_REPORT.txt (this file)
+  SHA256SUMS.txt (project root; release/-prefixed paths)
+  docs/screenshots/dark/*.png, docs/screenshots/light/*.png (24 files)
+Release:
+  release/CHRONOS-Setup-1.0.0.exe
+  release/CHRONOS-1.0.0-portable-windows-x64.zip
+  release/CHRONOS-1.0.0-onefile-windows-x64.exe
+  release/README.txt
+  release/SHA256SUMS.txt
+Build logs inside project:
+  packaging/build/logs/pyinstaller-onedir.log
+  packaging/build/logs/pyinstaller-onefile.log
+  packaging/build/logs/inno-setup.log
+  packaging/build/onedir/chronos/warn-chronos.txt
+  packaging/build/onefile/chronos/warn-chronos.txt
+Session logs under %TEMP%\opencode (C:\Users\ivaan\AppData\Local\Temp\opencode):
+  chronos-capture.log               final native screenshot capture
+  chronos-services.log              final 57-test service suite
+  chronos-gui.log                   final 46-test GUI suite
+  chronos-build-full.log            final packaging pipeline output
+  chronos-artifact-check.log        independent hashes/zip/screenshots check
+  chronos-smoke-portable-zip.log    extracted portable ZIP smoke
+  chronos-smoke-onefile.log         final onefile smoke
+  chronos-smoke-installed.log       installed exe smoke (dummy)
+  chronos-smoke-installed-auto.log  installed exe smoke (auto/Qt backend)
+  chronos-install.log               default per-user silent install
+  chronos-uninstall.log             default uninstall
+  chronos-install-desktop-task.log  install with optional Desktop shortcut
+  chronos-uninstall-desktop-task.log uninstall of Desktop-shortcut copy
+  chronos-smoke-onedir.log, chronos-smoke-onedir-auto.log,
+  chronos-smoke-onefile-auto.log, chronos-smoke-onefile-dummy.log,
+  chronos-build-pass1.log, chronos-build-pass2.log
+                                    earlier iteration/pre-final logs retained
+                                    for traceability (not final artifact proof)
+
+================================================================================
+END OF REPORT
+================================================================================

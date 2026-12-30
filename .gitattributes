@@ -1,0 +1,9 @@
+* text=auto
+
+# Binary application assets, screenshots and release artifacts
+*.png binary
+*.ico binary
+*.wav binary
+*.exe binary
+*.zip binary
+*.dat binary
